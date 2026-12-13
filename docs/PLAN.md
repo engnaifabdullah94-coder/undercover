@@ -35,11 +35,11 @@ Use only synthetic course records and isolated test databases. Use scripted mode
 
 **Goal** — Replace the health page with a strict TypeScript queue and claim detail view. Poll the API while work progresses so handlers can follow changes without reloading.
 
-- [ ] Run `npm run check:ts`. Cover loading, empty, error and populated views in Vitest. Check all four status labels, full claim evidence, policy and history, ordered activity, decision, reasons, section and USD formatting such as $1,250.00.
-- [ ] Verify the instructions view matches the agent's API response and has no editing controls. Simulate successive polling responses and check new steps appear without duplicates or events from another selected claim.
-- [ ] Verify only pending approvals offer sign-off. Select a handler, sign off and request the approved payment only after sign-off succeeds. Simulate a refused sign-off and assert no payment request is sent.
-- [ ] Simulate successful sign-off followed by a failed payment. Reload the dashboard and verify the handler can retry payment using the recorded sign-off without signing again.
-- [ ] Update the existing Playwright smoke test to open the queue and select CLM-1001. Run `npm run e2e` and confirm the Rome claim and its supporting documents appear through Vite's API proxy.
+- [x] Run `npm run check:ts`. Cover loading, empty, error and populated views in Vitest. Check all four status labels, full claim evidence, policy and history, ordered activity, decision, reasons, section and USD formatting such as $1,250.00.
+- [x] Verify the instructions view matches the agent's API response and has no editing controls. Simulate successive polling responses and check new steps appear without duplicates or events from another selected claim.
+- [x] Verify only pending approvals offer sign-off. Select a handler, sign off and request the approved payment only after sign-off succeeds. Simulate a refused sign-off and assert no payment request is sent.
+- [x] Simulate successful sign-off followed by a failed payment. Reload the dashboard and verify the handler can retry payment using the recorded sign-off without signing again.
+- [x] Update the existing Playwright smoke test to open the queue and select CLM-1001. Run `npm run e2e` and confirm the Rome claim and its supporting documents appear through Vite's API proxy.
 
 ## Phase 5 — Verify the local workflow and document operation
 

@@ -79,6 +79,15 @@ def register_workflow(app: FastAPI, path: Path) -> None:
         """Record one simulated payment for the approved payout."""
         return store.pay_claim(path, claim_id, request.amount_cents)
 
+    @app.get("/api/handlers", operation_id="list_handlers")
+    def list_handlers() -> list[dict[str, str]]:
+        """List handlers authorized to sign off over-limit payouts."""
+        return [
+            {"handler_id": person["handler_id"], "name": person["name"]}
+            for person in store.source(path, "handlers.json")
+            if store.can_sign_off(person)
+        ]
+
     @app.get(
         "/api/instructions",
         operation_id="get_instructions",

@@ -214,6 +214,13 @@ def record_decision(path: Path, claim_id: str, decision: Decision) -> Decision:
     return decision
 
 
+def can_sign_off(handler: dict) -> bool:
+    # Phase 1 stored the sign-off flag as cents.
+    return handler.get(
+        "can_approve_over_limit", bool(handler.get("can_approve_over_limit_cents"))
+    )
+
+
 def sign_off_claim(path: Path, claim_id: str, handler_id: str) -> SignOff:
     with claim_transaction(path, claim_id) as (db, status):
         row = db.execute(
@@ -224,11 +231,7 @@ def sign_off_claim(path: Path, claim_id: str, handler_id: str) -> SignOff:
         )
         if handler is None:
             raise HTTPException(404, "Handler not found")
-        # Phase 1 converted this boolean to cents when it seeded the handler records.
-        allowed = handler.get(
-            "can_approve_over_limit", bool(handler.get("can_approve_over_limit_cents"))
-        )
-        if not allowed:
+        if not can_sign_off(handler):
             raise HTTPException(403, "Handler cannot sign off over-limit payouts")
         if status != "waiting_for_sign_off":
             raise HTTPException(409, "Claim is not waiting for sign-off")

@@ -137,7 +137,7 @@ def test_openapi_contract(database):
         operation for path in schema["paths"].values() for operation in path.values()
     ]
     ids = [operation["operationId"] for operation in operations]
-    assert len(ids) == len(set(ids)) == 12
+    assert len(ids) == len(set(ids)) == 13
     for operation in operations:
         assert all(
             parameter["required"] for parameter in operation.get("parameters", [])
@@ -186,3 +186,14 @@ def test_existing_handler_records(database):
         assert client.post(url, json={"handler_id": "HND-02"}).status_code == 403
         assert client.post(url, json={"handler_id": "HND-01"}).status_code == 200
         assert pay(client, 100001).status_code == 200
+
+
+def test_list_handlers(database):
+    with TestClient(create_app(database)) as client:
+        handlers = client.get("/api/handlers").json()
+        assert [handler["handler_id"] for handler in handlers] == [
+            "HND-01",
+            "HND-02",
+            "HND-03",
+        ]
+        assert all(set(handler) == {"handler_id", "name"} for handler in handlers)
