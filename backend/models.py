@@ -75,3 +75,8 @@ class Claim(QueueEntry):
     decision: Decision | None
     sign_off: SignOff | None
     payment: Payment | None
+
+
+class Activity(BaseModel):
+    thread_id: NonEmpty
+    step: NonEmpty

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from fastapi import HTTPException
 
-from backend.models import Decision, Payment, SignOff
+from backend.models import Activity, Decision, Payment, SignOff
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 SEED_FILES = (
@@ -92,6 +92,14 @@ def seed(path: Path) -> None:
                 claim_id TEXT PRIMARY KEY REFERENCES decisions(claim_id),
                 amount_cents INTEGER NOT NULL,
                 paid_at TEXT NOT NULL
+            )
+        """)
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS activity (
+                id INTEGER PRIMARY KEY,
+                claim_id TEXT NOT NULL REFERENCES claims(claim_id),
+                thread_id TEXT NOT NULL,
+                step TEXT NOT NULL
             )
         """)
         if db.execute("SELECT 1 FROM claims LIMIT 1").fetchone():
@@ -255,3 +263,34 @@ def pay_claim(path: Path, claim_id: str, amount_cents: int) -> Payment:
             raise HTTPException(409, "Claim has already been paid")
         update_status(db, claim_id, "decided")
     return payment
+
+
+def append_activity(path: Path, claim_id: str, event: Activity) -> dict:
+    with claim_transaction(path, claim_id) as (db, _):
+        inserted = db.execute(
+            "INSERT INTO activity (claim_id, thread_id, step) VALUES (?, ?, ?)",
+            (claim_id, event.thread_id, event.step),
+        )
+        return {"id": inserted.lastrowid, **event.model_dump()}
+
+
+def list_activity(
+    path: Path, claim_id: str, thread_id: str | None = None
+) -> list[dict]:
+    with closing(sqlite3.connect(path)) as db:
+        if (
+            db.execute(
+                "SELECT 1 FROM claims WHERE claim_id = ?", (claim_id,)
+            ).fetchone()
+            is None
+        ):
+            raise HTTPException(404, "Claim not found")
+        db.row_factory = sqlite3.Row
+        rows = db.execute(
+            """
+            SELECT id, thread_id, step FROM activity
+            WHERE claim_id = ? AND (? IS NULL OR thread_id = ?) ORDER BY id
+            """,
+            (claim_id, thread_id, thread_id),
+        )
+        return [dict(row) for row in rows]

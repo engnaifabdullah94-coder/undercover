@@ -137,7 +137,7 @@ def test_openapi_contract(database):
         operation for path in schema["paths"].values() for operation in path.values()
     ]
     ids = [operation["operationId"] for operation in operations]
-    assert len(ids) == len(set(ids)) == 8
+    assert len(ids) == len(set(ids)) == 12
     for operation in operations:
         assert all(
             parameter["required"] for parameter in operation.get("parameters", [])

@@ -26,10 +26,10 @@ Use only synthetic course records and isolated test databases. Use scripted mode
 
 **Goal** — Retain `run(claim_id, thread_id)`, LangChain `create_agent` and the existing OpenRouter configuration. Fetch instructions and claim evidence through the API. Record visible actions as they happen so handlers can follow a run.
 
-- [ ] Run `uv run pytest -q agent backend` with the existing stub model and TestClient. Capture requests and confirm the agent reads the instructions, claim, evidence, policy, plan, customer history and wording before submitting a decision. Verify the agent has no file access tools or sign-off tool.
-- [ ] Script approve, decline and refer runs. Compare a sample approval calculation with the applicable wording, limits and deductible. Verify each saved explanation has two or three sentences and a relevant section reference. Confirm only eligible approvals are paid. Force an over-limit payment attempt and verify it remains unpaid.
-- [ ] Pause a stub run between tools. Read the claim activity API and verify ordered steps are visible before completion and isolated by claim and thread. Resume and verify the final outcome appears.
-- [ ] Exercise both CLI modes with a stub in tests. `uv run -m agent CLM-1001` targets only that waiting claim. `uv run -m agent` processes each waiting claim once in queue order, skips all other states and exits cleanly for an empty queue. Verify the default model is `openai/gpt-6-luna` with low reasoning effort and `MODEL_NAME` overrides it.
+- [x] Run `uv run pytest -q agent backend` with the existing stub model and TestClient. Capture requests and confirm the agent reads the instructions, claim, evidence, policy, plan, customer history and wording before submitting a decision. Verify the agent has no file access tools or sign-off tool.
+- [x] Script approve, decline and refer runs. Compare a sample approval calculation with the applicable wording, limits and deductible. Verify each saved explanation has two or three sentences and a relevant section reference. Confirm only eligible approvals are paid. Force an over-limit payment attempt and verify it remains unpaid.
+- [x] Pause a stub run after the decision tool and before automatic payment. Read the claim activity API and verify ordered steps are visible before completion and isolated by claim and thread. Resume and verify the final outcome appears.
+- [x] Exercise both CLI modes with a stub in tests. `uv run -m agent CLM-1001` targets only that waiting claim. `uv run -m agent` processes each waiting claim once in queue order, skips all other states and exits cleanly for an empty queue. Verify the default model is `openai/gpt-6-luna` with low reasoning effort and `MODEL_NAME` overrides it.
 
 ## Phase 4 — Build the handler dashboard
 
