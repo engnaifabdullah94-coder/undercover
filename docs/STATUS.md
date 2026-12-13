@@ -1,10 +1,27 @@
 # Status
 
-Phases 1 through 4 of the pilot are complete. FastAPI seeds 25 claims on first startup and preserves their order and status across restarts. USD fields ending in `_cents` hold integer cents. The approval limit is 100,000 cents.
+The local claims pilot is complete. FastAPI seeds 25 claims on first startup and preserves their order and status across restarts. USD fields ending in `_cents` hold integer cents. The approval limit is 100,000 cents.
 
 ## Run locally
 
-From the repository root, install dependencies with `uv sync` and `npm install`. Run `npm run dev` for the backend and dashboard or `npm run dev:backend` for the API alone. Open `http://127.0.0.1:8000/docs` to try the API operations.
+Run these commands from the repository root in Windows PowerShell.
+
+```powershell
+uv sync
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173/` for the dashboard and `http://127.0.0.1:8000/docs` for the API. Press Ctrl+C in the dev terminal when you finish. Run `npm run dev:backend` for the API alone.
+
+For a separate synthetic review, set a new database path before launching the dev servers.
+
+```powershell
+$env:UNDERCOVER_DB = Join-Path $env:TEMP ("undercover-dev-" + [guid]::NewGuid() + ".db")
+npm run dev
+```
+
+After stopping the servers, run `Remove-Item Env:UNDERCOVER_DB` to restore the default for that shell.
 
 - `GET /api/health` reports backend health.
 - `GET /api/claims` lists claims in source order.
@@ -46,7 +63,11 @@ The agent reads evidence and instructions through the API. Each run has its own 
 - `uv run pytest -q agent backend` verifies the API and agent workflows with scripted model replies and temporary databases.
 - `npm run check:python` checks Python formatting, lint, types and tests.
 - `npm run check:ts` checks TypeScript formatting, lint, types and dashboard tests.
-- `npm run e2e` checks the Rome claim through Vite's proxy. Playwright starts separate local servers on ports 5174 and 8001 with a temporary SQLite database.
+- `npm run e2e` checks the Rome claim through Vite's proxy. It also verifies the $1,000.01 sign-off and payment flow. Playwright starts Vite on port 5174 and its API on a fresh loopback port with a temporary SQLite database. Teardown closes the owned servers and removes the temporary database.
 - `npm run check` runs the full local suite.
 
-Live model accuracy has not been evaluated.
+The Phase 5 Windows verification finished with exit code 0 for `npm run check`. All 19 Python, 10 TypeScript and 2 Playwright tests passed. Python coverage was 98.76% and TypeScript statement coverage was 96.58%, both above the 80% threshold. Two standalone Playwright runs each passed with clean fixtures, and an intentional assertion failure also exited and released its test servers.
+
+## Remaining limitations
+
+Scripted tests verify workflow behavior. Live model decision accuracy remains unevaluated. A stalled claim stays in progress with its last recorded activity. The CLI skips it on later runs, and the pilot has no automatic recovery.

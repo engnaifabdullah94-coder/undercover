@@ -45,9 +45,13 @@ Use only synthetic course records and isolated test databases. Use scripted mode
 
 **Goal** — Prove the browser and backend agree on payment status and leave repeatable Windows instructions for the team.
 
-- [ ] Extend Playwright with a fresh temporary SQLite database and dedicated test servers so writes never reach a developer's queue. Open `http://localhost:5173/`, assert 25 waiting claims, and select a synthetic claim. Use the real API from the test to start it, add a step and approve $1,000.01. Wait for in progress, the step and then waiting for sign-off in the UI after each action.
-- [ ] In the same test, verify a direct payment attempt returns 409 and the API reports unpaid. Reload, select a handler and click sign-off. Assert decided status, one simulated payment for $1,000.01 and no sign-off control after another reload. Run `npm run e2e` twice from clean fixtures.
-- [ ] Start `npm run dev` separately and use Playwright MCP at `http://localhost:5173/` to inspect the queue, details, activity and read-only instructions. Check keyboard access, readable labels, brand fonts, colors and rounded panels against `docs/BRAND.md`.
-- [ ] Verify `docs/STATUS.md` covers `uv sync`, `npm install`, local startup, OpenRouter environment settings, both CLI modes and test commands. Run `npm run check` and require exit code 0, passing lint, formatting, type checks and Playwright, and at least 80% coverage for both Python and TypeScript. Stub tests verify workflow behavior only. Model accuracy remains unevaluated.
+- [x] Extend Playwright with a fresh temporary SQLite database and dedicated test servers so writes never reach a developer's queue. Open the dedicated dashboard at `http://127.0.0.1:5174/`, assert 25 waiting claims, and select a synthetic claim. Use the real API from the test to start it, add a step and approve $1,000.01. Wait for in progress, the step and then waiting for sign-off in the UI after each action.
+- [x] In the same test, verify a direct payment attempt returns 409 and the API reports unpaid. Reload, select a handler and click sign-off. Assert decided status, one simulated payment for $1,000.01 and no sign-off control after another reload. Run `npm run e2e` twice from clean fixtures.
+- [x] Start `npm run dev` separately and use Playwright MCP at `http://localhost:5173/` to inspect the queue, details, activity and read-only instructions. Check keyboard access, readable labels, brand fonts, colors and rounded panels against `docs/BRAND.md`.
+- [x] Verify `docs/STATUS.md` covers `uv sync`, `npm install`, local startup, OpenRouter environment settings, both CLI modes and test commands. Run `npm run check` and require exit code 0, passing lint, formatting, type checks and Playwright, and at least 80% coverage for both Python and TypeScript. Stub tests verify workflow behavior only. Model accuracy remains unevaluated.
+
+- [x] Verify Windows teardown on both success and intentional assertion failure. Two clean Playwright runs each passed both tests and exited with code 0. A temporary failure probe exited with code 1, shut down its servers, and was removed.
+
+The full check exited 0 with 19 Python tests, 10 TypeScript tests, and 2 Playwright tests passing. Python coverage was 98.76% and TypeScript statement coverage was 96.58%, both above 80%.
 
 During implementation, add tests with each change, check off verified criteria, update `docs/STATUS.md` and commit each phase with hooks enabled. Run the full check again after the final phase and report the results.
