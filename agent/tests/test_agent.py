@@ -3,7 +3,7 @@ from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
 
 from agent import main
-from backend.main import app
+from backend.main import create_app
 
 
 class StubModel(GenericFakeChatModel):
@@ -13,12 +13,14 @@ class StubModel(GenericFakeChatModel):
         return self
 
 
-def test_check_backend(monkeypatch):
+def test_check_backend(monkeypatch, tmp_path):
+    app = create_app(tmp_path / "claims.db")
     monkeypatch.setattr(main, "backend", lambda: TestClient(app))
     assert main.check_backend.invoke({}) == "ok"
 
 
-def test_run(monkeypatch):
+def test_run(monkeypatch, tmp_path):
+    app = create_app(tmp_path / "claims.db")
     monkeypatch.setattr(main, "backend", lambda: TestClient(app))
     replies = [
         AIMessage(
