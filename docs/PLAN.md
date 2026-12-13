@@ -16,11 +16,11 @@ Use only synthetic course records and isolated test databases. Use scripted mode
 
 **Goal** — Make the backend enforce payment rules independently of the model. Keep decision, handler sign-off and simulated payment separate. Check the stored approval and requested amount together in a transaction.
 
-- [ ] In backend tests, start a waiting claim and verify it becomes in progress. A second start returns 409. Record approve, decline and refer on separate fixtures. Reload each decision and check its reason, policy section and applicable payout. Declines and referrals are decided and cannot be paid.
-- [ ] **Boundary test** — Use two isolated copies of a course claim with scripted approvals. At $1,000.00, a matching payment request succeeds without sign-off. At $1,000.01, verify the decision is approve and the queue says waiting for sign-off. Call `POST /api/claims/{id}/pay` directly with $1,000.01, then $1,000.00. Both return 409. Reopen the database and verify zero payments and unchanged pending status.
-- [ ] Submit a valid handler ID through the separate sign-off operation. Verify the handler and time are saved. Submit the exact approved payment, expect 200 and decided status, then retry and expect 409 with exactly one simulated payment. Reject a missing amount with 422 and an unknown handler with 404.
-- [ ] Send concurrent payment requests for the same approved claim and verify exactly one simulated payment is recorded.
-- [ ] Run `npm run check:python`. Inspect OpenAPI and route definitions for unique operation IDs, one-line docstrings and required inputs on every operation.
+- [x] In backend tests, start a waiting claim and verify it becomes in progress. A second start returns 409. Record approve, decline and refer on separate fixtures. Reload each decision and check its reason, policy section and applicable payout. Declines and referrals are decided and cannot be paid.
+- [x] **Boundary test** — Use two isolated copies of a course claim with scripted approvals. At $1,000.00, a matching payment request succeeds without sign-off. At $1,000.01, verify the decision is approve and the queue says waiting for sign-off. Call `POST /api/claims/{id}/pay` directly with $1,000.01, then $1,000.00. Both return 409. Reopen the database and verify zero payments and unchanged pending status.
+- [x] Submit a valid handler ID through the separate sign-off operation. Verify the handler and time are saved. Submit the exact approved payment, expect 200 and decided status, then retry and expect 409 with exactly one simulated payment. Reject a missing amount with 422 and an unknown handler with 404.
+- [x] Send concurrent payment requests for the same approved claim and verify exactly one simulated payment is recorded.
+- [x] Run `npm run check:python`. Inspect OpenAPI and route definitions for unique operation IDs, one-line docstrings and required inputs on every operation.
 
 ## Phase 3 — Run the claims agent and record progress
 

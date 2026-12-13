@@ -4,11 +4,19 @@ import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
 from fastapi.responses import PlainTextResponse
 
 from backend import store
-from backend.models import Claim, QueueEntry
+from backend.models import (
+    Claim,
+    Decision,
+    Payment,
+    PaymentRequest,
+    QueueEntry,
+    SignOff,
+    SignOffRequest,
+)
 
 
 def create_app(path: Path) -> FastAPI:
@@ -32,10 +40,27 @@ def create_app(path: Path) -> FastAPI:
     @app.get("/api/claims/{claim_id}", operation_id="get_claim", response_model=Claim)
     def get_claim(claim_id: str) -> dict:
         """Read the claim, policy, coverage and customer history."""
-        record = store.claim_detail(path, claim_id)
-        if record is None:
-            raise HTTPException(status_code=404, detail="Claim not found")
-        return record
+        return store.claim_detail(path, claim_id)
+
+    @app.post("/api/claims/{claim_id}/start", operation_id="start_claim")
+    def start_claim(claim_id: str) -> dict[str, str]:
+        """Start work on a waiting claim."""
+        return store.start_claim(path, claim_id)
+
+    @app.post("/api/claims/{claim_id}/decision", operation_id="record_decision")
+    def record_decision(claim_id: str, decision: Decision) -> Decision:
+        """Record the outcome and reasons for a claim."""
+        return store.record_decision(path, claim_id, decision)
+
+    @app.post("/api/claims/{claim_id}/sign-off", operation_id="sign_off_claim")
+    def sign_off_claim(claim_id: str, request: SignOffRequest) -> SignOff:
+        """Record a handler's approval of an over-limit payout."""
+        return store.sign_off_claim(path, claim_id, request.handler_id)
+
+    @app.post("/api/claims/{claim_id}/pay", operation_id="pay_claim")
+    def pay_claim(claim_id: str, request: PaymentRequest) -> Payment:
+        """Record one simulated payment for the approved payout."""
+        return store.pay_claim(path, claim_id, request.amount_cents)
 
     @app.get(
         "/api/policy-wording",
