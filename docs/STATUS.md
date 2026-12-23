@@ -49,6 +49,8 @@ The queue and selected claim refresh about every two seconds. If an agent run st
 
 For an approval awaiting sign-off, select an authorized handler and choose **Sign off and pay**. Payment starts only after sign-off succeeds. If payment fails after sign-off, reload the page and choose **Retry payment**. The selected claim stays in the URL. The dashboard reads the saved sign-off and submits the exact approved amount.
 
+The favicon is `dashboard/public/favicon.svg`, a Midnight U on Sea Green to match the header mark.
+
 ## Run the claims agent
 
 Start the backend and set `OPENROUTER_API_KEY` in `.env` for a live run. The default model is `openai/gpt-6-luna` with low reasoning effort. Set `MODEL_NAME` to override it.
@@ -63,7 +65,7 @@ The agent reads evidence and instructions through the API. Each run has its own 
 - `uv run pytest -q agent backend` verifies the API and agent workflows with scripted model replies and temporary databases.
 - `npm run check:python` checks Python formatting, lint, types and tests.
 - `npm run check:ts` checks TypeScript formatting, lint, types and dashboard tests.
-- `npm run e2e` checks the Rome claim through Vite's proxy. It also verifies the $1,000.01 sign-off and payment flow. Playwright starts Vite on port 5174 and its API on a fresh loopback port with a temporary SQLite database. Teardown closes the owned servers and removes the temporary database.
+- `npm run e2e` checks the Rome claim through Vite's proxy. It also verifies the $1,000.01 sign-off and payment flow, that all 68 item amounts stay on one line at phone width, and that the favicon loads. Playwright starts Vite on port 5174 and its API on a fresh loopback port with a temporary SQLite database. Teardown closes the owned servers and removes the temporary database.
 - `npm run check` runs the full local suite.
 
 The Phase 5 Windows verification finished with exit code 0 for `npm run check`. All 19 Python, 10 TypeScript and 2 Playwright tests passed. Python coverage was 98.76% and TypeScript statement coverage was 96.58%, both above the 80% threshold. Two standalone Playwright runs each passed with clean fixtures, and an intentional assertion failure also exited and released its test servers.

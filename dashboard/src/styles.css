@@ -250,6 +250,10 @@ dd {
   border-radius: 0.55rem;
   background: var(--subtle);
 }
+.items .mono,
+.outcome .mono {
+  white-space: nowrap;
+}
 .items li + li,
 details + details {
   margin-top: 0.4rem;
