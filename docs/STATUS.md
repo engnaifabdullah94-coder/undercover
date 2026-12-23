@@ -70,6 +70,14 @@ The agent reads evidence and instructions through the API. Each run has its own 
 
 The Phase 5 Windows verification finished with exit code 0 for `npm run check`. All 19 Python, 10 TypeScript and 2 Playwright tests passed. Python coverage was 98.76% and TypeScript statement coverage was 96.58%, both above the 80% threshold. Two standalone Playwright runs each passed with clean fixtures, and an intentional assertion failure also exited and released its test servers.
 
+### Pytest folders on Windows
+
+Pytest keeps its cache in `.pytest/cache` and gives each run its own `.pytest/tmp-<id>` folder, which it removes at the end. Git ignores `.pytest/`. The root `conftest.py` creates these folders, so no environment variable or administrator access is needed. To keep a run's temporary files, pass `--basetemp=<folder>`. Pytest empties that folder first, so use a new one.
+
+By default, pytest makes its folders private to the Windows account that creates them. A coding agent that runs the tests under its own sandbox account then locks out everyone else with `[WinError 5] Access is denied`. Folders made by `conftest.py` inherit the project's permissions instead, and no two runs share a temporary folder.
+
+The old `.pytest_cache` in the project and `pytest-of-<user>` in the Windows temporary folder are no longer used by this project. Deleting them is optional and may need an administrator terminal.
+
 ## Remaining limitations
 
 Scripted tests verify workflow behavior. Live model decision accuracy remains unevaluated. A stalled claim stays in progress with its last recorded activity. The CLI skips it on later runs, and the pilot has no automatic recovery.
